@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>찰리정 비즈니스 허브</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --text: #111214;
+    --quiet: #5F656E;
+    --faint: #8C929C;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --pfp: #1D3E72;
+    --mwr: #0E8A9E;
+    --shop: #1A7F5A;
+    --slot: #6B7078;
+    --amber-bg: #FEF4E2;
+    --amber-tx: #8A4F00;
+    --green-bg: #E7F5EE;
+    --green-tx: #146346;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --pfp: #7AA7F0;
+      --mwr: #59CCE0;
+      --shop: #5CD0A1;
+      --slot: #9AA0A8;
+      --amber-bg: rgb(245 158 11 / .18);
+      --amber-tx: #FCD38D;
+      --green-bg: rgb(16 185 129 / .18);
+      --green-tx: #8BE0BE;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 20px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .brand-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .nav-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 0 12px;
+    margin-bottom: 8px;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .nav-strip::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .pill:active { transform: scale(.97); }
+  .pill[aria-selected="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+  .hero {
+    padding: 24px 20px;
+  }
+  .hero h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 640px) {
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .hub-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 20px;
+    padding: 20px;
+    min-height: 142px;
+    cursor: pointer;
+    font: inherit;
+    transition: transform 120ms ease-out;
+  }
+  .hub-card:active { transform: scale(.98); }
+  .hub-card.slot-card {
+    border: 1.5px dashed var(--faint);
+    background: transparent;
+  }
+  .dot-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+  }
+  .hub-title {
+    margin: 6px 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .hub-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .hub-foot {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .section-title {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 14px 12px;
+  }
+  .stat-num {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .stat-lbl {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.3;
+  }
+  @media (max-width: 520px) {
+    .stat-row { grid-template-columns: 1fr; }
+  }
+
+  .item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    margin-bottom: 10px;
+    text-decoration: none;
+    color: var(--text);
+    min-height: 56px;
+    transition: transform 120ms ease-out;
+  }
+  .item-row:last-child { margin-bottom: 0; }
+  .item-row:active { transform: scale(.98); }
+  .item-main { min-width: 0; }
+  .item-name {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .item-meta {
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.35;
+  }
+  .badge {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-amber { background: var(--amber-bg); color: var(--amber-tx); }
+  .badge-green { background: var(--green-bg); color: var(--green-tx); }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    text-decoration: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .btn-pfp {
+    background: var(--pfp);
+    color: #FFFFFF;
+  }
+  .btn-mwr {
+    background: var(--mwr);
+    color: #FFFFFF;
+  }
+  .meta-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .meta-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 9px 0;
+    font-size: 14px;
+  }
+  .meta-k { color: var(--quiet); }
+  .meta-v { font-weight: 600; text-align: right; }
+
+  .note {
+    margin: 12px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+  .social-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .social-link:active { transform: scale(.97); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <h1 class="brand-title">찰리정 비즈니스 허브</h1>
+      <p class="brand-sub">브랜드별 독립 공간 · 정책금융 · 반값여행 · 추천템 · 신규 아이템</p>
+    </div>
+  </header>
+
+  <nav class="nav-strip" role="tablist" aria-label="포털 메뉴">
+    <button class="pill" role="tab" data-tab="hub" aria-selected="true">전체 포털</button>
+    <button class="pill" role="tab" data-tab="pfp" aria-selected="false">정책금융파트너스</button>
+    <button class="pill" role="tab" data-tab="mwr" aria-selected="false">MWR Life · 여행</button>
+    <button class="pill" role="tab" data-tab="shop" aria-selected="false">추천템 · 디지털 샵</button>
+    <button class="pill" role="tab" data-tab="more" aria-selected="false">신규 슬롯</button>
+  </nav>
+
+  <!-- HUB -->
+  <section id="tab-hub" class="panel active" role="tabpanel">
+    <div class="card hero">
+      <h2>필요한 공간으로<br>바로 들어가세요</h2>
+      <p>각 브랜드와 프로젝트가 서로 섞이지 않도록 독립 페이지로 나눈 허브-스포크형 포털 시안이에요. 앞으로 새 아이템이 생기면 칸만 하나씩 추가됩니다.</p>
+    </div>
+
+    <div class="grid-2">
+      <button class="hub-card" data-go="pfp">
+        <div>
+          <div class="dot-row"><span class="dot" style="background:var(--pfp)"></span>기업컨설팅 전용</div>
+          <h3 class="hub-title">정책금융파트너스</h3>
+          <p class="hub-desc">2027 중소기업·소상공인 정책자금 안내, 사업계획서 전략, 무료 상담 신청</p>
+        </div>
+        <div class="hub-foot">전용 공간 열기 →</div>
+      </button>
+
+      <button class="hub-card" data-go="mwr">
+        <div>
+          <div class="dot-row"><span class="dot" style="background:var(--mwr)"></span>여행 · 라이프스타일 전용</div>
+          <h3 class="hub-title">MWR Life · 반값여행</h3>
+          <p class="hub-desc">5060 세계 여행·크루즈 정보, 당근 카페 커뮤니티, 여행 문의</p>
+        </div>
+        <div class="hub-foot">전용 공간 열기 →</div>
+      </button>
+
+      <button class="hub-card" data-go="shop">
+        <div>
+          <div class="dot-row"><span class="dot" style="background:var(--shop)"></span>제휴 · 디지털 콘텐츠</div>
+          <h3 class="hub-title">추천템 · 디지털 샵</h3>
+          <p class="hub-desc">쿠팡 파트너스 여행 필수템과 스마트스토어·크몽 실전 가이드 PDF</p>
+        </div>
+        <div class="hub-foot">목록 보기 →</div>
+      </button>
+
+      <button class="hub-card slot-card" data-go="more">
+        <div>
+          <div class="dot-row"><span class="dot" style="background:var(--slot)"></span>확장 슬롯</div>
+          <h3 class="hub-title">+ 새 아이템 추가</h3>
+          <p class="hub-desc">마이리얼트립·트립닷컴 제휴, 유튜브·틱톡 채널, 신규 사업 연결 자리</p>
+        </div>
+        <div class="hub-foot">확장 아이디어 보기 →</div>
+      </button>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 class="section-title">공식 SNS 채널</h3>
+      <div class="social-bar">
+        <a class="social-link" href="https://www.instagram.com/68hongj/">인스타그램 @68hongj</a>
+        <a class="social-link" href="https://www.threads.com/@68hongj">스레드 @68hongj</a>
+        <a class="social-link" href="https://www.facebook.com/61581120765909/">페이스북 정책자금 푸는 정대표</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PFP -->
+  <section id="tab-pfp" class="panel" role="tabpanel">
+    <div class="card hero">
+      <div class="dot-row" style="margin-bottom:10px"><span class="dot" style="background:var(--pfp)"></span>정책금융파트너스 · 기업컨설팅 전문</div>
+      <h2>2027 정책자금,<br>방향부터 정확하게</h2>
+      <p>소상공인부터 중소기업까지 대표님 상황에 맞는 자금 구조와 제출 전략을 1:1로 점검해 드립니다.</p>
+      <div class="btn-row">
+        <a class="btn btn-pfp" href="https://docs.google.com/forms/d/e/1FAIpQLSemPm0RObT5HrSaelt6oYGUYrLMqupKA4ZFo4MSaMMvdA0Vdw/viewform">무료 상담 신청 (구글폼)</a>
+        <a class="btn" href="tel:1844-2885">전화 1844-2885</a>
+        <a class="btn" href="https://xn--jj0by0do8wtje75a11njsmgta.kr/" target="_blank" rel="noopener">전용 홈페이지 보기</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">2027년 핵심 공고 요약</h3>
+      <div class="stat-row">
+        <div class="stat">
+          <div class="stat-num">5조 2,506억</div>
+          <div class="stat-lbl">중소기업 정책자금<br>1/4~7 첫 접수</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">4조 5,500억</div>
+          <div class="stat-lbl">소상공인 융자(+35.3%)<br>정책우선도 평가 도입</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">80조+α</div>
+          <div class="stat-lbl">신보 2027 공급 목표<br>위기대응·청년 확대</div>
+        </div>
+      </div>
+      <p class="note">출처: 중기부 공고 제2026-686호(중소기업), 2026-12-29 통합 공고(소상공인), 신보·금융위 2026-12 발표 기준.</p>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">사업자 정보</h3>
+      <ul class="meta-list">
+        <li><span class="meta-k">상호</span><span class="meta-v">정책금융파트너스 (대표 정홍주)</span></li>
+        <li><span class="meta-k">사업자등록번호</span><span class="meta-v">306-16-80219</span></li>
+        <li><span class="meta-k">대표전화</span><span class="meta-v">1844-2885</span></li>
+        <li><span class="meta-k">이메일</span><span class="meta-v">finance6963@gmail.com</span></li>
+        <li><span class="meta-k">주소</span><span class="meta-v">서울 강남구 선릉로93길 15, 6층 602호 (JW타워)</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- MWR -->
+  <section id="tab-mwr" class="panel" role="tabpanel">
+    <div class="card hero">
+      <div class="dot-row" style="margin-bottom:10px"><span class="dot" style="background:var(--mwr)"></span>MWR Life · Experience Life · Making Wishes Real</div>
+      <h2>더 멋진 여행과<br>인생2막을 시작하세요</h2>
+      <p>세계 여행·크루즈·실전 절약 팁을 함께 나누는 5060 여행 커뮤니티입니다. 부담 없이 들러서 이야기 나눠요!</p>
+      <div class="btn-row">
+        <a class="btn btn-mwr" href="https://cafe.daangn.com/bangabs-eulo-ye">당근 카페 바로가기</a>
+        <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdkhO1jXHDTr3lP1qf9G2aFtipRRcBjNPG2GCzM9_Vt8Zp3tw/viewform">여행 관심·문의 폼</a>
+        <a class="btn" href="mailto:finance6963@gmail.com?subject=%EC%97%AC%ED%96%89%C2%B7MWR%20Life%20%EB%AC%B8%EC%9D%98">이메일 문의 (finance6963@gmail.com)</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">커뮤니티 공간</h3>
+      <a class="item-row" href="https://cafe.daangn.com/bangabs-eulo-ye">
+        <div class="item-main">
+          <div class="item-name">당근 카페 「누구나 반값으로 해외여행 간다」</div>
+          <div class="item-meta">비수기 절약 팁, 5060 여행 수다, 새해 첫 여행지 투표</div>
+        </div>
+        <span class="badge badge-green">운영 중</span>
+      </a>
+      <a class="item-row" href="https://docs.google.com/forms/d/e/1FAIpQLSdkhO1jXHDTr3lP1qf9G2aFtipRRcBjNPG2GCzM9_Vt8Zp3tw/viewform">
+        <div class="item-main">
+          <div class="item-name">여행 모임·멤버십 관심 신청</div>
+          <div class="item-meta">간단히 남겨 주시면 정홍주가 직접 안내드립니다</div>
+        </div>
+        <span class="badge badge-green">상시</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section id="tab-shop" class="panel" role="tabpanel">
+    <div class="card">
+      <h3 class="section-title">쿠팡 파트너스 여행 필수템</h3>
+      <a class="item-row" href="https://link.coupang.com/a/jQjKiKmyzY">
+        <div class="item-main">
+          <div class="item-name">여행용 압축 파우치 M+L 2종 세트</div>
+          <div class="item-meta">일반할인가 19,700원 · 캐리어 옷 정리 수납백</div>
+        </div>
+        <span class="badge badge-green">보러가기</span>
+      </a>
+      <a class="item-row" href="https://link.coupang.com/a/jRyhEM72cK">
+        <div class="item-main">
+          <div class="item-name">에너자이저 해외여행용 45W GaN 멀티 어댑터</div>
+          <div class="item-meta">일반할인가 34,930원 · 전 세계 4종 플러그 · 5포트 동시 충전</div>
+        </div>
+        <span class="badge badge-green">보러가기</span>
+      </a>
+      <p class="note">이 포스팅(페이지)은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">디지털 가이드 · PDF 스토어</h3>
+      <a class="item-row" href="https://smartstore.naver.com/zxzc0303/products/13976148195">
+        <div class="item-main">
+          <div class="item-name">찰리정 스토어 · 2027 정책자금 실전 가이드 PDF</div>
+          <div class="item-meta">9,000원 · 직접 링크 구매 정상 (네이버쇼핑 검색 검수 대기)</div>
+        </div>
+        <span class="badge badge-amber">검수 중</span>
+      </a>
+      <a class="item-row" href="https://kmong.com/@찰리정">
+        <div class="item-main">
+          <div class="item-name">크몽 @찰리정 (1~3호 PDF · 템플릿)</div>
+          <div class="item-meta">정책자금 가이드 · 12쪽 템플릿 · 5060 해외여행 체크북</div>
+        </div>
+        <span class="badge badge-amber">승인 대기</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- MORE -->
+  <section id="tab-more" class="panel" role="tabpanel">
+    <div class="card hero">
+      <div class="dot-row" style="margin-bottom:10px"><span class="dot" style="background:var(--slot)"></span>확장 슬롯</div>
+      <h2>새 아이템이 생기면<br>여기에 바로 붙여요</h2>
+      <p>허브-스포크형 구조라 기존 페이지를 건드리지 않고 새 방(탭)만 하나씩 추가할 수 있습니다.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="mailto:finance6963@gmail.com?subject=%EC%B0%B0%EB%A6%AC%EC%A0%95%20%EB%B9%84%EC%A6%88%EB%8B%88%EC%8A%A4%20%ED%97%88%EB%B8%8C%20%ED%8F%AC%ED%84%B8%20%EC%83%88%20%EC%95%84%EC%9D%B4%ED%85%9C%20%EC%B6%94%EA%B0%80%20%EC%9A%94%EC%B2%AD">새 아이템 추가 요청하기</a>
+        <a class="btn" href="mailto:finance6963@gmail.com?subject=%EC%B0%B0%EB%A6%AC%EC%A0%95%20%EB%B9%84%EC%A6%88%EB%8B%88%EC%8A%A4%20%ED%97%88%EB%B8%8C%20%ED%8F%AC%ED%84%B8%20%EC%8B%9C%EC%95%88%20%EC%88%98%EC%A0%95%20%EC%9A%94%EC%B2%AD">시안 수정 요청하기</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">추가하기 좋은 후보</h3>
+      <div class="item-row">
+        <div class="item-main">
+          <div class="item-name">마이리얼트립 · 트립닷컴 여행 제휴</div>
+          <div class="item-meta">숙소·투어 예약 링크 추가 (수익률 최대 7%)</div>
+        </div>
+        <span class="badge">예정</span>
+      </div>
+      <div class="item-row">
+        <div class="item-main">
+          <div class="item-name">유튜브 · 틱톡 영상 채널</div>
+          <div class="item-meta">로그인 완료 시 최신 영상 바로가기 카드 연결</div>
+        </div>
+        <span class="badge">예정</span>
+      </div>
+      <div class="item-row">
+        <div class="item-main">
+          <div class="item-name">신규 제휴 · 공동구매 · 강의</div>
+          <div class="item-meta">아이템명과 링크만 주시면 독립 방으로 생성</div>
+        </div>
+        <span class="badge">열림</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('[data-tab]');
+  const panels = document.querySelectorAll('.panel');
+  const goButtons = document.querySelectorAll('[data-go]');
+
+  function showTab(name) {
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    panels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+    try { sessionStorage.setItem('portal_tab', name); } catch (_) {}
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  tabs.forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
+  goButtons.forEach(b => b.addEventListener('click', () => showTab(b.dataset.go)));
+
+  try {
+    const saved = sessionStorage.getItem('portal_tab');
+    if (saved && document.getElementById('tab-' + saved)) showTab(saved);
+  } catch (_) {}
+</script>
+</body>
+</html>
